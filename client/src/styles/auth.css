@@ -9,3 +9,17 @@
 .small-text{
   font-size: 10px;
 }
+
+.error{
+  color: #ff6b6b;
+  font-size: 14;
+  text-align: center;
+  padding: 8px;
+  background: rgba(255,0,0,0.1);
+  border-radius: 8px;
+}
+
+.gradient-btn{
+    width: 100%;
+    padding: 14px;
+}

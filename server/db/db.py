@@ -25,8 +25,18 @@ class Profession(db.Model):
     profession_id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(nullable=False)
     desc: Mapped[str] = mapped_column(nullable=False)
+    image_path: Mapped[str] = mapped_column(nullable=False)
+
     def __repr__(self):
         return f"<Profession {self.profession_id}>"
+    
+    def to_dict(self):
+        return {
+            "profession_id": self.profession_id,
+            "name": self.name,
+            "desc": self.desc,
+            "image_path": self.image_path
+        }
 
 class Topic(db.Model):
     __tablename__ = "topics" 

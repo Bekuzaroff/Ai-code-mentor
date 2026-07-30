@@ -1,6 +1,6 @@
 import { useState } from "react"
-import LoginPage from "./LoginPage";
 import SignUpPage from "./SignupPage";
+import LoginPage from "./LoginPage";
 
 function AuthPage(){
 

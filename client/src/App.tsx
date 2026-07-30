@@ -3,9 +3,12 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import "./styles/global.css";
 import "./styles/auth.css";
-import AuthPage from "./pages/AuthPage";
-import HomePage from "./pages/HomePage";
+import './styles/home.css'
+import './styles/courses.css'
+import AuthPage from "./pages/auth/AuthPage";
+import HomePage from "./pages/home/HomePage";
 import type { JSX } from "react/jsx-runtime";
+import AddCoursesPage from "./pages/addcourses/AddCoursesPage";
 
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const token = localStorage.getItem("token");
@@ -17,6 +20,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/auth" replace />} />
         <Route path="/auth" element={<AuthPage></AuthPage>} />
+        <Route path="/home/add_courses" element={<AddCoursesPage></AddCoursesPage>} />
         <Route
           path="/home"
           element={

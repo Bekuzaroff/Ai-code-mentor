@@ -1,18 +1,10 @@
 import type { AxiosError } from "axios";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api/axios";
+import { login,type ErrorResponse } from "./response";
 
-interface AuthResponse {
-  access_token: string;
-  status: string;
-  message: string;
-}
 
-interface ErrorResponse {
-  status?: string;
-  message?: string;
-}
+
 
 
 function LoginPage(){
@@ -40,13 +32,10 @@ function LoginPage(){
       }
 
       try {
-        const response = await api.post<AuthResponse>(
-          `auth/user/`,
-          {
+        const response = await login({
             username,
             pswrd: password
-          }
-        );
+          })
 
         if (response.data.access_token) {
           localStorage.setItem("token", response.data.access_token);
@@ -89,15 +78,7 @@ function LoginPage(){
 
   {error && (
           <div
-            style={{
-              color: "#ff6b6b",
-              fontSize: 14,
-              textAlign: "center",
-              padding: "8px",
-              background: "rgba(255,0,0,0.1)",
-              borderRadius: "8px",
-            }}
-          >
+          className="error">
             {error}
           </div>
         )}
@@ -105,12 +86,7 @@ function LoginPage(){
         <button
           type="submit"
           className="gradient-btn"
-          disabled={loading}
-          style={{
-            width: "100%",
-            padding: "14px",
-          }}
-        >
+          disabled={loading}>
           {loading ? "Загрузка..." : "Войти"}
         </button>
 </form>

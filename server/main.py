@@ -1,33 +1,26 @@
 import os
 from flask import Flask
-from dotenv import load_dotenv
 from flask_cors import CORS
-
 from db.db import db
-from api_methods.auth.auth import greet, signin_user, signup_user # database instance and tables
-
-load_dotenv() # loads all custom env variables
+from api_methods.auth.auth import greet, signin_user, signup_user
+from api_methods.courses.courses import add_new_course_user, get_all_courses, get_courses_user # database instance and tables
+from configuration.config import Config
+from seeds.launch.profession_seed import seed_profession
+from seeds.profs.backend import BACKEND
 
 def create_app():
     app = Flask(__name__) # app enter-point
 
     # ------ Настройка CORS
     CORS(app, 
-         origins=["http://127.0.0.1:5173", "http://127.0.0.1:3000"],  # разрешённые фронты
+         origins=["http://127.0.0.1:5173", "http://127.0.0.1:3000", "http://localhost:5173"],  # разрешённые фронты
          methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],  # разрешённые методы
          allow_headers=["Content-Type", "Authorization"],  # разрешённые заголовки
          supports_credentials=True  # поддержка кук/токенов
     )
 
-    # ------ env variables of database
-    user = os.getenv("DB_USER")
-    password = os.getenv("DB_PASSWORD")
-    host = os.getenv("DB_HOST", "localhost")
-    port = os.getenv("DB_PORT", "5432")
-    db_name = os.getenv("DB_NAME")
-
-
-    DB_URL = f"postgresql://{user}:{password}@{host}:{port}/{db_name}" # database fully concatanated URL
+    # ------ DB URL WITH CONFIG WILE WITH ENV VARS
+    DB_URL = f"postgresql://{Config.user}:{Config.password}@{Config.host}:{Config.port}/{Config.db_name}" # database fully concatanated URL
 
     # db settings (db_URL, Secretkey, etc.)
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
@@ -40,8 +33,7 @@ def create_app():
 
 app = create_app() # our main object of backend
 
-
-
+# AUTH ROUTES ----
 @app.post("/auth/user/new/") # all the API routes |
 def create_user():
     return signup_user()
@@ -53,14 +45,29 @@ def sign_in():
 @app.get("/")
 def greeting():
     return greet()
+# -----------------
 
+# PROTECTED ROUTES ---
+@app.get("/courses/")
+def get_courses():
+    return get_all_courses()
 
+@app.post("/user/courses/new")
+def add_new_course():
+    return add_new_course_user()
+
+@app.get("/user/courses/")
+def get_user_courses():
+    return get_courses_user()
+# -------------------
 
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    
+        # seed_profession(BACKEND)
     app.run(debug=True)
+
+    
 
     
     

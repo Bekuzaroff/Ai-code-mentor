@@ -1,19 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api/axios";
+import api from "../../api/axios";
 import type { AxiosError } from "axios";
+import type { AuthResponse, ErrorResponse } from "./response";
 
 
-interface AuthResponse {
-  access_token: string;
-  status: string;
-  message: string;
-}
-
-interface ErrorResponse {
-  status?: string;
-  message?: string;
-}
 
 
 
@@ -75,15 +66,7 @@ function SignUpPage(){
   
     return <form
         className="auth-card"
-        onSubmit={handleSubmit}
-        // style={{
-        //   display: "flex",
-        //   flexDirection: "column",
-        //   gap: "15px",
-        //   width: "100%",
-        //   maxWidth: "400px",
-        // }}
-      >
+        onSubmit={handleSubmit}>
         <h2>Создать аккаунт</h2>
 
         <input
@@ -120,14 +103,7 @@ function SignUpPage(){
 
         {error && (
           <div
-            style={{
-              color: "#ff6b6b",
-              fontSize: 14,
-              textAlign: "center",
-              padding: "8px",
-              background: "rgba(255,0,0,0.1)",
-              borderRadius: "8px",
-            }}
+            className="error"
           >
             {error}
           </div>
