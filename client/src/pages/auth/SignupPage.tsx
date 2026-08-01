@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
 import type { AxiosError } from "axios";
 import type { AuthResponse, ErrorResponse } from "./response";
+import EditText from "../../components/ui/EditText";
+import GradientBt from "../../components/ui/GradientBt";
 
 
 
@@ -16,8 +18,7 @@ function SignUpPage(){
     const [loading, setLoading] = useState<boolean>(false);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
+    const handleSubmit = async () => {
       setError("");
       setLoading(true);
 
@@ -57,70 +58,43 @@ function SignUpPage(){
         }
       } catch (err) {
         const error = err as AxiosError<ErrorResponse>;
-        console.log(error)
+        console.log(error.message)
         setError(error.response?.data?.message || "Ошибка регистрации");
       } finally {
         setLoading(false);
       }
     };
   
-    return <form
-        className="auth-card"
-        onSubmit={handleSubmit}>
-        <h2>Создать аккаунт</h2>
+    return <div className="min-w-screen flex flex-row justify-center">
+    <div className="w-[350px] min-h-[300px] bg-white/20 rounded-2xl backdrop-blur-md">
+      
+      <div className="flex flex-row justify-center mt-2">
+        <p className="font-bold font-black text-[20px] mb-2">Sign Up</p>
+      </div>
 
-        <input
-          type="text"
-          placeholder="Имя пользователя"
-          value={username}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setUsername(e.target.value)
-          }
-          required
-          minLength={3}
-        />
+      <EditText placeholder="Username" change={(e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+        setUsername(e.target.value)
+        setError("")
+      }}></EditText>
+      <EditText inputMode="password" placeholder="Password" change={(e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+        setPassword(e.target.value)
+        setError("")
+      }}></EditText>
+      <EditText inputMode="password" placeholder="Confirm Password" change={(e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
+        setConfirmPassword(e.target.value)
+        setError("")
+      }}></EditText>
 
-        <input
-          type="password"
-          placeholder="Пароль"
-          value={password}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setPassword(e.target.value)
-          }
-          required
-          minLength={6}
-        />
+      {error ? (<div className="flex flex-row justify-center align-middle mt-2 bg-red-400 py-2 mx-[40px] rounded-sm">
+        <p className="font-bold text-white text-[8px] mb-2 px-2">{error}</p>
+      </div>) : (<div className="flex flex-row justify-center align-middle mt-2 mx-[40px] rounded-sm">
+        <p className="font-bold text-white text-[10px] mb-2">{error}</p>
+      </div>)}
 
-        <input
-          type="password"
-          placeholder="Подтвердите пароль"
-          value={confirmPassword}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setConfirmPassword(e.target.value)
-          }
-          required
-        />
-
-        {error && (
-          <div
-            className="error"
-          >
-            {error}
-          </div>
-        )}
-
-        <button
-          type="submit"
-          className="gradient-btn"
-          disabled={loading}
-          style={{
-            width: "100%",
-            padding: "14px",
-          }}
-        >
-          {loading ? "Загрузка..." : "Зарегистрироваться"}
-        </button>
-      </form>
+      <GradientBt bt_text={loading ? "Loading..." : "Sign Up"} click={handleSubmit}></GradientBt>
+  
+  </div>
+  </div>
 }
 
 export default SignUpPage
