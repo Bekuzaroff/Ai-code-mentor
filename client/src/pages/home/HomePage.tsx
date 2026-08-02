@@ -3,21 +3,25 @@ function HomePage(){
         localStorage.removeItem("token");
         localStorage.removeItem("username");
     }
-    return <div>
-        <nav className="nav-bar">
-        <a className="logo" href="#">Логотип</a>
-            <nav className="menu">
+    return <div className="min-h-screen min-w-screen">
+        <div className="h-full w-full flex flex-col align-center">
 
-                <a href="/home" className="link-nav">Последний курс</a>
-                <a href="/home/add_courses" className="link-nav">Еще курсы</a>
-                <a href="#" className="link-nav">Интервью</a>
-                <a href="#" className="link-nav">Чат</a>
-                <a href="/auth" className="link-nav" onClick={logout}>Выйти</a>
+        <nav className="w-full flex flex-row p-4 backdrop-blur-[500px] rounded-b-2xl">
+        <a className="logo" href="#">Логотип</a>
+            <nav className="flex flex-row justify-end w-full h-full">
+
+                <a href="/home" className="px-4">Последний курс</a>
+                <a href="/add_courses" className="px-4">Еще курсы</a>
+                <a href="#" className="px-4">Интервью</a>
+                <a href="#" className="px-4">Чат</a>
+                <a href="/auth" className="px-4" onClick={logout}>Выйти</a>
 
             </nav>
                 
             
         </nav>
+            
+        </div>
     </div>
 }
 

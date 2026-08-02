@@ -33,7 +33,7 @@ function App() {
           />
 
           <Route 
-            path="/home/add_courses" 
+            path="/add_courses" 
             element={<AddCoursesPage />} 
           />
 

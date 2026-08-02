@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios"
-import CourseItem from "./CourseItem";
+import CourseItem from "../../components/ui/GlassItem";
 import type { CourseResponse, Profession } from "./course";
 
 
@@ -28,7 +28,7 @@ function AddCoursesPage(){
 
     
 
-    return <div className="add-courses-page">
+    return <div className="min-h-screen min-w-screen flex flex-row justify-center">
         {items.map((item) => {
             return <CourseItem key={item.profession_id} 
             profession_id={item.profession_id} name={item.name} 

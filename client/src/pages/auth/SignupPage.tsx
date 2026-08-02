@@ -65,10 +65,8 @@ function SignUpPage(){
       }
     };
   
-    return <div className="min-w-screen flex flex-row justify-center">
-    <div className="w-[350px] min-h-[300px] bg-white/20 rounded-2xl backdrop-blur-md">
-      
-      <div className="flex flex-row justify-center mt-2">
+    return <div className="flex flex-col h-full justify-center">
+        <div className="flex flex-row justify-center mt-2">
         <p className="font-bold font-black text-[20px] mb-2">Sign Up</p>
       </div>
 
@@ -92,9 +90,7 @@ function SignUpPage(){
       </div>)}
 
       <GradientBt bt_text={loading ? "Loading..." : "Sign Up"} click={handleSubmit}></GradientBt>
-  
-  </div>
-  </div>
+      </div>
 }
 
 export default SignUpPage

@@ -58,18 +58,23 @@ function LoginPage(){
 
 
 
-  return <div className="min-w-screen flex flex-row justify-center">
-    <div className="w-[350px] min-h-[250px] bg-white/20 rounded-2xl backdrop-blur-md">
-      <div className="flex flex-row justify-center mt-2">
-        <p className="font-bold font-black text-[20px] mb-2">Login</p>
+  return <div className="flex flex-col h-full justify-center">
+    
+        <div className="flex flex-row justify-center mt-2">
+        <p className="font-bold font-black text-[20px]">Login</p>
       </div>
-      <EditText inputMode="text" placeholder="Username" change={(e: React.ChangeEvent<HTMLInputElement>) => {
+
+      <EditText placeholder="Username" change={(e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
         setUsername(e.target.value)
+        setError("")
       }}></EditText>
-      <EditText inputMode="password" placeholder="Password" change={(e: React.ChangeEvent<HTMLInputElement>) => {
+
+      <EditText inputMode="password" placeholder="Password" change={(e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) => {
         setPassword(e.target.value)
+        setError("")
       }}></EditText>
       
+
       {error ? (<div className="flex flex-row justify-center align-middle mt-2 bg-red-400 py-2 mx-[40px] rounded-sm">
         <p className="font-bold text-white text-[8px] mb-2 px-2">{error}</p>
       </div>) : (<div className="flex flex-row justify-center align-middle mt-2 mx-[40px] rounded-sm">
@@ -77,9 +82,8 @@ function LoginPage(){
       </div>)}
 
       <GradientBt bt_text={loading ? "Loading..." : "Login"} click={handleSubmit}></GradientBt>
-
-  </div>
-  </div>
+      
+      </div>
 }
 
 
