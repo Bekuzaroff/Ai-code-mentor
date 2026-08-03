@@ -67,6 +67,13 @@ if __name__ == '__main__':
         # seed_profession(BACKEND)
     app.run(debug=True)
 
+
+# all the stuff to do
+# 1. make UI prettier
+# 2. Clean CSS and comment the code
+# 3. handle all the exception in python
+# 4. make navigation to current course
+# 5. move all the API logic to isolated file (not in component)
     
 
     

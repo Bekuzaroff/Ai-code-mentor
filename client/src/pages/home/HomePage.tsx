@@ -1,3 +1,6 @@
+import MyCourses from "./Mycourses";
+
+
 function HomePage(){
     function logout(){
         localStorage.removeItem("token");
@@ -22,6 +25,8 @@ function HomePage(){
         </nav>
             
         </div>
+
+        <MyCourses></MyCourses>
     </div>
 }
 

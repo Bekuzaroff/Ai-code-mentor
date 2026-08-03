@@ -121,11 +121,14 @@ def get_courses_user():
         if not user_id:
             raise JWTException("you did not provide user_id")
         
-        users_profs = UsersProfessions.query.filter_by(user_id=user_id).all() # getting all the profs of user with the user_id from 
-        # access token
+        users_profs = UsersProfessions.query.filter_by(user_id=user_id).all() # getting profession_ids which user has 
+        prof_ids = [user_prof.profession_id for user_prof in users_profs] # make list from only that ids (we only need them)
+
+        professions = db.session.query(Profession).filter(Profession.profession_id.in_(prof_ids)) # getting professions from Professions table 
+        # with ids user has
 
         response_body = {
-            "data": users_profs,
+            "data": [prof.to_dict() for prof in professions],
             "status": "success",
             "message": "get successfully"
         }

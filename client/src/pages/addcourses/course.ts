@@ -3,6 +3,7 @@ interface Profession{
     name: string;
     desc: string;
     image_path: string;
+    onClick: Function
 }
 
 interface CourseResponse{

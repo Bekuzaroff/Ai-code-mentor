@@ -69,6 +69,7 @@ class UsersProfessions(db.Model):
     __tablename__ = "users_professions" 
     profession_id: Mapped[int] = mapped_column(ForeignKey("professions.profession_id"), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"), primary_key=True)
+    
     def __repr__(self):
         return f"<Profession {self.profession_id} of User {self.user_id}>"
-
+    
