@@ -3,38 +3,46 @@ import os
 
 from flask import make_response, request
 import jwt
-from matplotlib.pylab import rint
 
-from db.db import Profession, User, UsersProfessions, db
-from api_methods.auth.errors import JWTException, UserNotFoundException
+from db.db import Courses, Lessons, Topics, Users, UsersCourses, db
+from api_methods.auth.errors import JWTException
 
+
+def protect_route():
+    '''
+    needed to protect routes from unauthorized users
+        return: 
+            user_id: int
+    '''
+    access_token = request.headers.get("Authorization").split()[1] # access token from client (request header)
+    
+    if not access_token: # no access token provided
+        raise JWTException("you did not provide jwt access token")
+    elif not isinstance(access_token, str):
+        raise JWTException("jwt access token must be a string")
+    
+    SECRET = os.getenv("SECRET_KEY") # jwt secret
+    payload = jwt.decode(access_token, SECRET, algorithms=["HS256"]) # decoding access token to get payload (user_id, username)
+    
+    if not payload: # no payload
+        raise JWTException("you did not provide jwt payload")
+    
+    user_id = payload["user_id"]
+    if not user_id:
+        raise JWTException("you did not provide user_id")
+
+    return user_id
 
 def get_all_courses():
     try:
-        access_token = request.headers.get("Authorization").split()[1] # access token from client (request header)
-        print(access_token)
-        if not access_token: # no access token provided
-            raise JWTException("you did not provide jwt access token")
-        elif not isinstance(access_token, str):
-            raise JWTException("jwt access token must be a string")
-        
-        SECRET = os.getenv("SECRET_KEY") # jwt secret
-        payload = jwt.decode(access_token, SECRET, algorithms=["HS256"]) # decoding access token to get payload (user_id, username)
-        print(payload)
-        if not payload: # no payload
-            raise JWTException("you did not provide jwt payload")
-        
-        user_id = payload["user_id"]
+        user_id = protect_route() # check if user is authorized to get courses
 
-        if not user_id:
-            raise JWTException("you did not provide user_id")
-
-        user = User.query.filter_by(user_id=user_id).one_or_404(f"no user with id {user_id}") # returns 404 if user does not exist
+        Users.query.filter_by(user_id=user_id).one_or_404(f"no user with id {user_id}") # returns 404 if user does not exist
         
-        professions = Profession.query.all() # getting professions from db
+        courses = Courses.query.all() # getting professions from db
 
         response_body = { 
-            "data": [p.to_dict() for p in professions], # convert profs to dict (custom class can't be converted to json)
+            "data": [p.to_dict() for p in courses], # convert profs to dict (custom class can't be converted to json)
             "status": "success",
             "message": "get successfully"
         }
@@ -57,31 +65,15 @@ def get_all_courses():
 
 def add_new_course_user():
     try:
-        access_token = request.headers.get("Authorization").split()[1]
-
-        if not access_token:
-            raise JWTException("you did not provide jwt access token")
-        elif not isinstance(access_token, str):
-            raise JWTException("jwt access token must be a string")
+        user_id = protect_route() # check if user is authorized to get courses
         
-        SECRET = os.getenv("SECRET_KEY") # jwt secret
-        payload = jwt.decode(access_token, SECRET, algorithms=["HS256"])
-
-        if not payload:
-            raise JWTException("you did not provide jwt payload")
-        
-        user_id = payload["user_id"]
-
-        if not user_id:
-            raise JWTException("you did not provide user_id")
-        print("hello")
-        users_new_profession = UsersProfessions(
-            profession_id=request.json["profession_id"],
+        users_new_course = UsersCourses(
+            course_id=request.json["course_id"],
             user_id=user_id
         )
         
         
-        db.session.add(users_new_profession) # adding profession to user account
+        db.session.add(users_new_course) # adding profession to user account
         db.session.commit()
 
         response_body = {
@@ -103,32 +95,16 @@ def add_new_course_user():
 
 def get_courses_user():
     try:
-        access_token = request.headers.get("Authorization").split()[1] # access token from request header
-
-        if not access_token:
-            raise JWTException("you did not provide jwt access token")
-        elif not isinstance(access_token, str):
-            raise JWTException("jwt access token must be a string")
+        user_id = protect_route() # check if user is authorized to get courses
         
-        SECRET = os.getenv("SECRET_KEY") # jwt secret
-        payload = jwt.decode(access_token, SECRET, algorithms=["HS256"])
+        users_courses = UsersCourses.query.filter_by(user_id=user_id).all() # getting profession_ids which user has 
+        course_ids = [user_course.course_id for user_course in users_courses] # make list from only that ids (we only need them)
 
-        if not payload:
-            raise JWTException("you did not provide jwt payload")
-        
-        user_id = payload["user_id"]
-
-        if not user_id:
-            raise JWTException("you did not provide user_id")
-        
-        users_profs = UsersProfessions.query.filter_by(user_id=user_id).all() # getting profession_ids which user has 
-        prof_ids = [user_prof.profession_id for user_prof in users_profs] # make list from only that ids (we only need them)
-
-        professions = db.session.query(Profession).filter(Profession.profession_id.in_(prof_ids)) # getting professions from Professions table 
+        courses = db.session.query(Courses).filter(Courses.course_id.in_(course_ids)) # getting professions from Professions table 
         # with ids user has
 
         response_body = {
-            "data": [prof.to_dict() for prof in professions],
+            "data": [course.to_dict() for course in courses],
             "status": "success",
             "message": "get successfully"
         }
@@ -142,5 +118,34 @@ def get_courses_user():
         e = str(e)
 
         return make_response(error_response, status_code)
+
+def get_course_detail_by_id(id):
+
+    protect_route()
+
+    topics = Topics.query.filter_by(course_id=id).all()
+    data = []
+    
+    for topic in topics:
+        lessons = Lessons.query.filter_by(topic_id=topic.topic_id)
+
+        topic = topic.to_dict()
+        topic["lessons"] = [lesson.to_dict() for lesson in lessons]
+
+        data.append(topic)
+
+    response_body = {
+        "data": data,
+        "status": "success",
+        "message": "lessons successfully"
+    }
+
+    response = make_response(response_body, 200)
+
+    response.headers.add('Access-Control-Allow-Origin', '*') # for backwards compatibility
+
+    return response
+
+
 
 

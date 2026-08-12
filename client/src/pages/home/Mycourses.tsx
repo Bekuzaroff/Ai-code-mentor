@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import CourseItem from "../../components/ui/GlassItem"
 import api from "../../api/axios";
-import type { CourseResponse, Profession } from "../addcourses/course";
+import type { CourseResponse, Course } from "../../api/course";
+import { useNavigate } from "react-router-dom";
 
 function Mycourses () {
-    const [items, setItems] = useState<Array<Profession>>([]);
+    const [items, setItems] = useState<Array<Course> | undefined>([]);
 
     useEffect(() => {
         async function get_courses(){
@@ -16,18 +17,28 @@ function Mycourses () {
             }
         })
 
-        setItems(courses.data.data);
-         console.log(courses.data.data)
+        setItems(courses.data.data || undefined);
     }
 
     get_courses();
     }, []);
 
-    function nav_to_current_course(){
-        return "";
+    const nav = useNavigate();
+
+    function nav_to_current_course(course_id: number){
+        nav("/home/course", {state: {course_id}});
     }
 
-
+    const render_items = () => {
+        if(items){
+            return items.map((item) => {
+                return <CourseItem key={item.course_id} {...item} onClick={() => {
+                    nav_to_current_course(item.course_id);
+                }}></CourseItem>
+            })
+        }
+        return <div></div>
+    }
 
 
     return <div className="w-full h-full px-5 py-2">
@@ -37,12 +48,8 @@ function Mycourses () {
             </p>
         </div>
 
-        <div className="w-full h-full grid grid-cols-2">
-            {items.map((item) => {
-                return <CourseItem profession_id={item.profession_id} name={item.name} desc={item.desc} image_path={item.image_path} onClick={() => {
-                    nav_to_current_course();
-                }}></CourseItem>
-            })}
+        <div className="w-[50%] h-full flex flex-row">
+            {render_items()}
         </div>
     </div>
 }

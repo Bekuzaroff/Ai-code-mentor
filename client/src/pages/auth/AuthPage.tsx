@@ -8,7 +8,16 @@ function AuthPage(){
 
     return (<div className="min-w-screen min-h-screen flex flex-col justify-center">
         <div className="min-w-screen flex flex-row justify-center">
-    <div className="w-[350px] min-h-[310px] rounded-2xl backdrop-blur-[80px] border-2 border-white">
+    <div className="w-[350px] min-h-[310px] shrink-0
+
+                    rounded-3xl
+                    border
+                    border-white/40
+
+                    bg-white/20
+                    backdrop-blur-2xl
+
+                    shadow-xl">
       
       {has_account ? (<LoginPage></LoginPage>) : (<SignUpPage></SignUpPage>)}
 

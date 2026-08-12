@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from flask import request, make_response
 
-from db.db import User, db
+from db.db import Users, db
 
 from api_methods.auth.auth_help import generate_jwt, hash_password, password_correct
 from api_methods.auth.errors import WrongPasswordException
@@ -18,7 +18,7 @@ def signup_user():
         date_created = datetime.now()
 
         
-        user = User(username=username, pswrd=password, create_date=date_created) # user row to add to db
+        user = Users(username=username, pswrd=password, create_date=date_created) # user row to add to db
 
         db.session.add(user) # adding and committing to db
         db.session.commit()
@@ -56,7 +56,7 @@ def signin_user():
         username = request.json["username"]
         password = request.json["pswrd"]
 
-        user = User.query.filter_by(username=username).one_or_404()
+        user = Users.query.filter_by(username=username).one_or_404()
 
         if not password_correct(password, user.pswrd): # checks if entered password is correct like in db
             raise WrongPasswordException("wrong password")

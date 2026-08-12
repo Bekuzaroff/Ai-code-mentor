@@ -8,6 +8,7 @@ import HomePage from "./pages/home/HomePage";
 import type { JSX } from "react/jsx-runtime";
 import AddCoursesPage from "./pages/addcourses/AddCoursesPage";
 import AppLayout from "./AppLayout";
+import CurrentCourse from "./pages/current_course/CurrentCourse";
 
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const token = localStorage.getItem("token");
@@ -32,11 +33,6 @@ function App() {
             element={<AuthPage />} 
           />
 
-          <Route 
-            path="/add_courses" 
-            element={<AddCoursesPage />} 
-          />
-
           <Route
             path="/home"
             element={
@@ -44,6 +40,11 @@ function App() {
                 <HomePage />
               </ProtectedRoute>
             }
+          />
+
+          <Route 
+            path="/home/course" 
+            element={<CurrentCourse></CurrentCourse>} 
           />
 
         </Routes>

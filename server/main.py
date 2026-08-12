@@ -3,7 +3,7 @@ from flask import Flask
 from flask_cors import CORS
 from db.db import db
 from api_methods.auth.auth import greet, signin_user, signup_user
-from api_methods.courses.courses import add_new_course_user, get_all_courses, get_courses_user # database instance and tables
+from api_methods.courses.courses import add_new_course_user, get_all_courses, get_course_detail_by_id, get_courses_user # database instance and tables
 from configuration.config import Config
 from seeds.launch.profession_seed import seed_profession
 from seeds.profs.backend import BACKEND
@@ -59,6 +59,10 @@ def add_new_course():
 @app.get("/user/courses/")
 def get_user_courses():
     return get_courses_user()
+
+@app.get("/user/courses/<id>")
+def get_course_detail(id):
+    return get_course_detail_by_id(id)
 # -------------------
 
 if __name__ == '__main__':
@@ -69,11 +73,14 @@ if __name__ == '__main__':
 
 
 # all the stuff to do
-# 1. make UI prettier
 # 2. Clean CSS and comment the code
 # 3. handle all the exception in python
 # 4. make navigation to current course
 # 5. move all the API logic to isolated file (not in component)
+
+# figure out with code
+# create exercises component
+# profile screen
     
 
     

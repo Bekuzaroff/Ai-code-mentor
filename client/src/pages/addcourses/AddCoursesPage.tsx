@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios"
 import CourseItem from "../../components/ui/GlassItem";
-import type { CourseResponse, Profession, ProfessionResponse } from "./course";
+import type { CourseResponse, Course } from "../../api/course";
 
 
 
 function AddCoursesPage(){
 
-    const [items, setItems] = useState<Array<Profession>>([])
+    const [items, setItems] = useState<Array<Course> | undefined>([])
 
     useEffect(() => {
         async function get_courses(){
@@ -19,19 +19,18 @@ function AddCoursesPage(){
             }
         })
 
-        setItems(courses.data.data);
-         console.log(courses.data.data)
+        setItems(courses.data.data || undefined);
     }
 
     get_courses();
     }, []);
 
-    async function add_course(profession_id: number){
+    async function add_course(course_id: number){
         const token = localStorage.getItem("token")
 
-        const courses = await api.post<ProfessionResponse>("/user/courses/new", 
+        await api.post<CourseResponse>("/user/courses/new", 
             {
-                profession_id: profession_id
+                course_id: course_id
             },
             {
                 headers: {
@@ -40,22 +39,40 @@ function AddCoursesPage(){
             }
             
         );
-
-        console.log(courses.data)
         
+    }
+
+    const render_items = () => {
+        if(items){
+
+            return items.map((item) => {
+
+                return <CourseItem
+                key={item.course_id} 
+                {...item}
+                onClick={() => {
+                    add_course(item.course_id)}
+                }/>
+
+        }
+        )
+        }
+        return  <div></div>
+       
     }
 
     
 
-    return <div className="min-h-screen min-w-screen flex flex-row justify-center">
-        {items.map((item) => {
-            return <CourseItem key={item.profession_id} 
-            profession_id={item.profession_id} name={item.name} 
-            desc={item.desc} image_path={item.image_path} onClick={() => {
-                add_course(item.profession_id)
-            }}/>
-        }
-        )}
+    return <div className="w-full h-full px-5 py-2">
+        <div>
+            <p className="font-black font-bold text-[40px]">
+                Add courses
+            </p>
+        </div>
+
+        <div className="w-[50%] h-full flex flex-row">
+            {render_items()}
+        </div>
     </div>
 }
 
