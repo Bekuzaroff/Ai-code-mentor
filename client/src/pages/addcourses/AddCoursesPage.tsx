@@ -11,34 +11,42 @@ function AddCoursesPage(){
 
     useEffect(() => {
         async function get_courses(){
-        const token = localStorage.getItem("token")
+        try{
+            const token = localStorage.getItem("token")
 
-        const courses = await api.get<CourseResponse>("/courses/", {
-            headers: {
-                Authorization: `bearer ${token}`
-            }
-        })
+            const courses = await api.get<CourseResponse>("/courses/", {
+                headers: {
+                    Authorization: `bearer ${token}`
+                }
+            })
 
-        setItems(courses.data.data || undefined);
+            setItems(courses.data.data || undefined);
+        }catch(e){
+            console.error(e)
+        }
     }
 
     get_courses();
     }, []);
 
     async function add_course(course_id: number){
-        const token = localStorage.getItem("token")
+        try{
+            const token = localStorage.getItem("token")
 
-        await api.post<CourseResponse>("/user/courses/new", 
-            {
-                course_id: course_id
-            },
-            {
-                headers: {
-                Authorization: `bearer ${token}`
-            }
-            }
-            
-        );
+            await api.post<CourseResponse>("/user/courses/new", 
+                {
+                    course_id: course_id
+                },
+                {
+                    headers: {
+                    Authorization: `bearer ${token}`
+                }
+                }
+                
+            );
+        }catch(e){
+            console.error(e)
+        }
         
     }
 

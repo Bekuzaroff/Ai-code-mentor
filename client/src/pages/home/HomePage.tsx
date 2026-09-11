@@ -1,6 +1,7 @@
 import { useState } from "react";
 import MyCourses from "./Mycourses";
 import AddCoursesPage from "../addcourses/AddCoursesPage";
+import ProfilePage from "../profile/ProfilePage";
 
 
 function HomePage(){
@@ -22,7 +23,7 @@ function HomePage(){
                 case 3:
                     return <div></div>
                 case 4:
-                    return <div></div>
+                    return <ProfilePage></ProfilePage>
                 default:
                     return <div></div>
             }

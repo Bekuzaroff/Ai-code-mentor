@@ -3,7 +3,7 @@ from flask import Flask
 from flask_cors import CORS
 from db.db import db
 from api_methods.auth.auth import greet, signin_user, signup_user
-from api_methods.courses.courses import add_new_course_user, get_all_courses, get_course_detail_by_id, get_courses_user # database instance and tables
+from api_methods.courses.courses import add_new_course_user, check_test_answers, get_all_courses, get_course_detail_by_id, get_courses_user, get_exercise_by_lesson # database instance and tables
 from configuration.config import Config
 from seeds.launch.profession_seed import seed_profession
 from seeds.profs.backend import BACKEND
@@ -63,6 +63,14 @@ def get_user_courses():
 @app.get("/user/courses/<id>")
 def get_course_detail(id):
     return get_course_detail_by_id(id)
+
+@app.get("/user/courses/lesson/<id>")
+def get_practice_by_lesson(id):
+    return get_exercise_by_lesson(id)
+
+@app.post("/courses/exercise/<exercise_id>")
+def check_exercise(exercise_id):
+    return check_test_answers(exercise_id)
 # -------------------
 
 if __name__ == '__main__':

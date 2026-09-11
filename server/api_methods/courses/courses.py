@@ -4,7 +4,7 @@ import os
 from flask import make_response, request
 import jwt
 
-from db.db import Courses, Lessons, Topics, Users, UsersCourses, db
+from db.db import Courses, Exercises, Lessons, Questions, Tasks, Topics, Users, UsersCourses, db
 from api_methods.auth.errors import JWTException
 
 
@@ -145,6 +145,71 @@ def get_course_detail_by_id(id):
     response.headers.add('Access-Control-Allow-Origin', '*') # for backwards compatibility
 
     return response
+
+def get_exercise_by_lesson(id):
+
+    protect_route()
+
+    exercise = Exercises.query.filter_by(lesson_id=id).one_or_404() 
+
+    questions = Questions.query.filter_by(exercise_id=exercise.exercise_id).all()
+    tasks = Tasks.query.filter_by(exercise_id=exercise.exercise_id).all()
+    
+    data = {
+        "exercise_id": exercise.exercise_id,
+        "questions": [q.to_dict() for q in questions],
+        "tasks": [t.to_dict() for t in tasks]
+    }
+    
+    res_body = {
+        "data": data,
+        "status": "success",
+        "message": "get exercises part successfully"
+    }
+
+    response = make_response(res_body, 200)
+
+    response.headers.add('Access-Control-Allow-Origin', '*') # for backwards compatibility
+
+    return response
+
+def check_test_answers(exercise_id):
+
+    protect_route()
+
+    questions = Questions.query.filter_by(exercise_id=exercise_id).all()
+
+    user_answers = request.json["answers"]
+
+    right_user = []
+
+    for i in range(len(questions)):
+        questions[i] = questions[i].to_dict()
+        if str(questions[i]["question_id"]) in user_answers:
+            if questions[i]["right_answer"] == user_answers[str(questions[i]["question_id"])]:
+                questions[i]["user_right"] = True
+                
+            else:
+                questions[i]["user_right"] = False
+        else:
+            questions[i]["user_right"] = False
+
+        right_user.append(questions[i])
+
+    res_body = {
+        "data": right_user,
+        "status": "success",
+        "message": "exercise checked successfully"
+    }
+
+    response = make_response(res_body, 200)
+
+    response.headers.add('Access-Control-Allow-Origin', '*') # for backwards compatibility
+
+    return response
+
+
+
 
 
 

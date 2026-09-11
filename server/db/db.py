@@ -1,5 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import ForeignKey, Text, String
+from sqlalchemy import JSON, ForeignKey, Text, String
 
 from datetime import datetime
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -78,10 +78,52 @@ class Exercises(db.Model):
     __tablename__ = "exercises" 
     exercise_id: Mapped[int] = mapped_column(primary_key=True)
     lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.lesson_id"))
-    name: Mapped[str] = mapped_column(nullable=False)
 
     def __repr__(self):
         return f"<Exercise {self.exercise_id}>"
+
+    def to_dict(self):
+        return {
+            "exercise_id": self.exercise_id,
+            "lesson_id": self.lesson_id
+        }
+
+
+class Questions(db.Model):
+    __tablename__ = "questions" 
+    question_id: Mapped[int] = mapped_column(primary_key=True)
+    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercises.exercise_id"))
+    question: Mapped[str] = mapped_column(nullable=False)
+    right_answer: Mapped[str] = mapped_column(nullable=False)
+    variants: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+
+    def __repr__(self):
+        return f"<Question {self.question_id}>"
+
+    def to_dict(self):
+        return {
+            "question_id": self.question_id,
+            "exercise_id": self.exercise_id,
+            "question": self.question,
+            "right_answer": self.right_answer,
+            "variants": self.variants
+        }
+
+class Tasks(db.Model):
+    __tablename__ = "tasks" 
+    task_id: Mapped[int] = mapped_column(primary_key=True)
+    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercises.exercise_id"))
+    task: Mapped[str] = mapped_column(nullable=False)
+
+    def __repr__(self):
+        return f"<Task {self.task_id}>"
+
+    def to_dict(self):
+        return {
+            "task_id": self.task_id,
+            "exercise_id": self.exercise_id,
+            "task": self.task
+        }
 
 class UsersCourses(db.Model):
     __tablename__ = "users_courses" 

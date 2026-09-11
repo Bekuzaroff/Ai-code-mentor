@@ -9,15 +9,19 @@ function Mycourses () {
 
     useEffect(() => {
         async function get_courses(){
-        const token = localStorage.getItem("token")
+        try{
+            const token = localStorage.getItem("token")
 
-        const courses = await api.get<CourseResponse>("/user/courses/", {
-            headers: {
-                Authorization: `bearer ${token}`
-            }
-        })
+            const courses = await api.get<CourseResponse>("/user/courses/", {
+                headers: {
+                    Authorization: `bearer ${token}`
+                }
+            })
 
-        setItems(courses.data.data || undefined);
+            setItems(courses.data.data || undefined);
+        }catch(e){
+            console.error(e)
+        }
     }
 
     get_courses();

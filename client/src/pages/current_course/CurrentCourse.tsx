@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import api from "../../api/axios";
 import type { Lesson, Topic, TopicResponse } from "../../api/topic";
 import AcComp from "../../components/ui/AcComp";
+import type { Exercise, ExerciseResponse } from "../../api/exercise";
+import Test from "../../components/ui/Test";
 
 
 const CurrentCourse = () => {
@@ -12,6 +14,7 @@ const CurrentCourse = () => {
 
     const [topics, setTopics] = useState<Topic[]>([]);
     const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+    const [exercise, setExercise] = useState<Exercise | null>(null)
 
 
     useEffect(() => {
@@ -44,17 +47,43 @@ const CurrentCourse = () => {
 
         };
 
-
         getTopics();
+        
 
     }, [course_id]);
+
+    useEffect(() => {
+        const getExercise = async () => {
+            try {
+
+                const access_token = localStorage.getItem("token");
+
+                const result = await api.get<ExerciseResponse>(
+                    `/user/courses/lesson/${selectedLesson?.lesson_id}`,
+                    {
+                        headers: {
+                            Authorization: `bearer ${access_token}`
+                        }
+                    }
+                );
+
+                setExercise(result.data.data)
+
+            } catch (error) {
+
+                console.error(error);
+
+            }
+        }
+        
+        getExercise();
+    }, [selectedLesson])
 
 
     return (
 
         <div className="
-            min-h-screen
-            w-full
+            min-h-screen w-full overflow-x-hidden
             p-4
         ">
 
@@ -111,11 +140,12 @@ const CurrentCourse = () => {
 
                 </div>
 
-
+                
 
                 {/* RIGHT */}
 
-                <div className="
+                <div className="flex flex-col flex-1 min-w-0">
+                    <div className="
                     flex-1
 
                     min-w-0
@@ -157,7 +187,7 @@ const CurrentCourse = () => {
                                 whitespace-pre-wrap
                                 leading-7
                             ">
-                                {selectedLesson.content}
+                                {`${selectedLesson.content}`}
                             </div>
 
                         </div>
@@ -177,6 +207,18 @@ const CurrentCourse = () => {
                         </div>
 
                     )}
+
+                </div>
+                
+                {/* EXERCISES PART */}
+                <div className="flex flex-col">
+
+                <h1 className="text-2xl font-bold text-black m-4">You should test your-self</h1>
+                {exercise ? <Test questions={exercise?.questions}></Test> : <div></div>}
+                
+                
+                </div>
+
 
                 </div>
 
