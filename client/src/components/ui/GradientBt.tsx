@@ -1,11 +1,19 @@
-import type { GradientBt_props } from "../props/GradientBt_props"
+import type { GradientBt_props } from "../props/GradientBt_props";
 
-function GradientBt({bt_text, click}: GradientBt_props){
-    return <div className="opacity-40 hover:opacity-100 transition-normal duration-1000 backdrop-blur-[2px] h-[40px] mr-10 ml-10  bg-gradient-to-r from-[#CB3CFF] to-[#7F25FB] rounded-xl">
-        <button onClick={() => {
-            click()
-        }} className="w-full h-full text-white cursor-pointer font-bold text-[10px] hover:text-[15px] transition-normal duration-1000">{bt_text}</button>
-    </div>
+function GradientBt({ bt_text, click }: GradientBt_props) {
+    return (
+        <div className="mx-10 h-10">
+            <button
+                type="button"
+                onClick={() => {
+                    click();
+                }}
+                className="h-full w-full rounded-xl bg-violet-600 px-4 text-xs font-semibold text-white transition duration-200 hover:bg-violet-700 hover:shadow-md hover:shadow-violet-200"
+            >
+                {bt_text}
+            </button>
+        </div>
+    );
 }
 
-export default GradientBt
+export default GradientBt;

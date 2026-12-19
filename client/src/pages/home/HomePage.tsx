@@ -1,11 +1,17 @@
 import { useState } from "react";
+
 import MyCourses from "./Mycourses";
 import AddCoursesPage from "../addcourses/AddCoursesPage";
 import ProfilePage from "../profile/ProfilePage";
+import { useNavigate } from "react-router-dom";
 
+function HomePage() {
+    const navigate = useNavigate();
 
-function HomePage(){
-    function logout(){
+    function logout() {
+
+        navigate("/auth", { replace: true });
+
         localStorage.removeItem("token");
         localStorage.removeItem("username");
     }
@@ -13,66 +19,122 @@ function HomePage(){
     const [page, setPage] = useState<number>(0);
 
     const render_page = (page_n: number) => {
-        switch(page_n){
-                case 0:
-                    return <MyCourses></MyCourses>
-                case 1:
-                    return <AddCoursesPage></AddCoursesPage>
-                case 2:
-                    return <div></div>
-                case 3:
-                    return <div></div>
-                case 4:
-                    return <ProfilePage></ProfilePage>
-                default:
-                    return <div></div>
-            }
-    }
-    
+        switch (page_n) {
+            case 0:
+                return <MyCourses />;
 
-    return <div className="min-h-screen min-w-screen">
-        <div className="h-full w-full flex flex-col align-center">
+            case 1:
+                return <AddCoursesPage />;
 
-        <nav className="m-4 w-[calc(100%-2rem)] flex flex-row p-4 shrink-0
+            case 2:
+                return <div></div>;
 
-                    rounded-3xl
-                    border
-                    border-white/40
+            case 3:
+                return <div></div>;
 
-                    bg-white/20
-                    backdrop-blur-2xl
+            case 4:
+                return <ProfilePage />;
 
-                    shadow-xl">
-        <a className="logo" href="#">Логотип</a>
-            <nav className="flex flex-row justify-end w-full h-full">
+            default:
+                return <div></div>;
+        }
+    };
 
-                <a href="#" className="px-4" onClick={() => {
-                    setPage(0);
-                }}>Мои курсы</a>
-                <a href="#" className="px-4" onClick={() => {
-                    setPage(1);
-                }}>Еще курсы</a>
-                <a href="#" className="px-4" onClick={() => {
-                    setPage(2);
-                }}>Интервью</a>
-                <a href="#" className="px-4" onClick={() => {
-                    setPage(3);
-                }}>Чат</a>
-                <a href="#" className="px-4" onClick={() => {
-                    setPage(4);
-                }}>Профиль</a>
-                <a href="/auth" className="px-4" onClick={logout}>Выйти</a>
+    const navItemClass = (active: boolean) => {
+        return `w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
+            active
+                ? "bg-violet-600 text-white"
+                : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
+        }`;
+    };
 
-            </nav>
-                
-            
-        </nav>
-            
+    return (
+        <div className="min-h-screen bg-zinc-100">
+            <aside className="fixed left-0 top-0 flex h-screen w-64 flex-col bg-zinc-950 p-5 text-white">
+                {/* Logo */}
+                <div className="mb-10 px-2">
+                    <div className="text-xl font-bold tracking-tight">
+                        Code<span className="text-violet-500">Lab</span>
+                    </div>
+
+                    <p className="mt-1 text-xs text-zinc-500">
+                        Learning platform
+                    </p>
+                </div>
+
+                {/* Navigation */}
+                <nav className="flex flex-col gap-2">
+                    <button
+                        type="button"
+                        className={navItemClass(page === 0)}
+                        onClick={() => {
+                            setPage(0);
+                        }}
+                    >
+                        Мои курсы
+                    </button>
+
+                    <button
+                        type="button"
+                        className={navItemClass(page === 1)}
+                        onClick={() => {
+                            setPage(1);
+                        }}
+                    >
+                        Еще курсы
+                    </button>
+
+                    {/*
+                    <button
+                        type="button"
+                        className={navItemClass(page === 2)}
+                        onClick={() => {
+                            setPage(2);
+                        }}
+                    >
+                        Интервью
+                    </button>
+
+                    <button
+                        type="button"
+                        className={navItemClass(page === 3)}
+                        onClick={() => {
+                            setPage(3);
+                        }}
+                    >
+                        Чат
+                    </button>
+                    */}
+
+                    <button
+                        type="button"
+                        className={navItemClass(page === 4)}
+                        onClick={() => {
+                            setPage(4);
+                        }}
+                    >
+                        Профиль
+                    </button>
+                </nav>
+
+                {/* Logout */}
+                <div className="mt-auto">
+                    <button
+                        type="button"
+                        onClick={logout}
+                        className="w-full rounded-xl px-4 py-3 text-left text-sm font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                    >
+                        Выйти
+                    </button>
+                </div>
+            </aside>
+
+            {/* Main content */}
+            <main className="ml-64 min-h-screen bg-zinc-100">
+                {render_page(page)}
+            </main>
         </div>
-
-        {render_page(page)} {/* our current page by number */}
-        
-    </div>
+    );
 }
 
-export default HomePage
+export default HomePage;

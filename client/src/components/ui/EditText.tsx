@@ -1,11 +1,22 @@
-import type { EditText_props } from "../props/EditText_props"
+import type { EditText_props } from "../props/EditText_props";
 
-function EditText({change, placeholder, inputMode}: EditText_props){
-    return <div className="h-[40px] mr-10 ml-10 mt-3 bg-white/20 rounded-xl backdrop-blur-3xl">
-        <input type={inputMode} placeholder={placeholder} onChange={(e) => {
-            change(e)
-        }} className="text-[13px] w-full h-full rounded-xl outline-0 pl-2 border-none hover:border-2 active:border-2 hover:border-[#7F25FB] transition duration-1000" />
-    </div>
+function EditText({
+    change,
+    placeholder,
+    inputMode,
+}: EditText_props) {
+    return (
+        <div className="mx-10 mt-3 h-10">
+            <input
+                type={inputMode}
+                placeholder={placeholder}
+                onChange={(e) => {
+                    change(e);
+                }}
+                className="h-full w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-[13px] text-zinc-900 outline-none transition placeholder:text-zinc-400 hover:border-zinc-300 focus:border-violet-500 focus:bg-white focus:ring-2 focus:ring-violet-100"
+            />
+        </div>
+    );
 }
 
-export default EditText
+export default EditText;

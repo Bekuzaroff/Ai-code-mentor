@@ -20,10 +20,18 @@ class Users(db.Model):
     def __repr__(self):
         return f"<User {self.username}>"
 
+    def to_dict(self):
+            return {
+                "user_id": self.user_id,
+                "username": self.username,
+                "pswrd": self.pswrd,
+                "create_date": self.create_date.isoformat()
+            }
+
 class Courses(db.Model):
     __tablename__ = "courses" 
     course_id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    name: Mapped[str] = mapped_column(String(240), nullable=False)
     desc: Mapped[str] = mapped_column(nullable=False)
     image_path: Mapped[str] = mapped_column(nullable=False)
 
@@ -42,7 +50,7 @@ class Topics(db.Model):
     __tablename__ = "topics" 
     topic_id: Mapped[int] = mapped_column(primary_key=True)
     course_id: Mapped[int] = mapped_column(ForeignKey("courses.course_id"))
-    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    name: Mapped[str] = mapped_column(String(240), nullable=False)
 
     def __repr__(self):
         return f"<Topic {self.topic_id}>"
@@ -58,7 +66,7 @@ class Lessons(db.Model):
     __tablename__ = "lessons" 
     lesson_id: Mapped[int] = mapped_column(primary_key=True)
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.topic_id"))
-    name: Mapped[str] = mapped_column(String(40), nullable=False)
+    name: Mapped[str] = mapped_column(String(240), nullable=False)
     desc: Mapped[str] = mapped_column(nullable=False)
     content: Mapped[str] = mapped_column(Text)
 

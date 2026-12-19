@@ -1,6 +1,6 @@
 services:
   minio:
-    image: minio/minio
+    image: pgsty/minio
     container_name: minio
     command: server /data --console-address ":9001"
     environment:

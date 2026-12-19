@@ -5,7 +5,7 @@ storage_service = StorageService() # initialize storage service
 
 def seed_profession(prof_name):
     # with open(prof_name["image_path"], "rb") as file:
-    #     path = storage_service.upload_file(file, prof_name["image_name"]) <- uncomment when you want images in cloud
+    #     path = storage_service.upload_file(file, prof_name["image_name"]) # <- uncomment when you want images in cloud
 
     course = Courses(
             name=prof_name["name"],
