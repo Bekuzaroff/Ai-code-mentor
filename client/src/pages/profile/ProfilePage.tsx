@@ -1,29 +1,25 @@
 import { useEffect, useState } from "react";
 import user from "./user.png";
-import api from "../../api/axios";
-import type { UserResponse } from "../../api/user";
+import { getUserDetail } from "../../api/user";
 
 const ProfilePage = () => {
-    const [username, set_username] = useState<string>('');
-    const [date_created, set_date] = useState<string>('');
-    
+    const [username, set_username] = useState("");
+    const [date_created, set_date] = useState("");
+
     useEffect(() => {
-        const token = localStorage.getItem('token');
+        async function loadUserDetail() {
+            try {
+                const response = await getUserDetail();
 
-        const get_user_detail = async () => {
-            const response = await api.get<UserResponse>('/user/detail/',  {
-                        headers: {
-                            Authorization: `bearer ${token}`,
-                        },
-                    });
-            
-            set_username(response.data.data.username);
-            set_date(response.data.data.create_date);
-
+                set_username(response.data.data.username);
+                set_date(response.data.data.create_date);
+            } catch (error) {
+                console.error("Ошибка загрузки профиля:", error);
+            }
         }
 
-        get_user_detail();
-    }, [])
+        loadUserDetail();
+    }, []);
 
     return (
         <div className="min-h-screen bg-zinc-100 p-8">

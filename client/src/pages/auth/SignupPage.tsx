@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api/axios";
 import type { AxiosError } from "axios";
-import type { AuthResponse, ErrorResponse } from "./response";
+import type { ErrorResponse } from "../../api/auth";
+import { signUp } from "../../services/auth-service";
 
 function SignUpPage() {
     const [username, setUsername] = useState<string>("");
@@ -15,58 +15,35 @@ function SignUpPage() {
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-
+    
         setError("");
-        setLoading(true);
-
+    
         if (username.length < 3) {
             setError("Имя пользователя должно быть минимум 3 символа");
-            setLoading(false);
             return;
         }
-
+    
         if (password.length < 6) {
             setError("Пароль должен быть минимум 6 символов");
-            setLoading(false);
             return;
         }
-
-        if (password !== confirmPassword) {
-            setError("Пароли не совпадают");
-            setLoading(false);
-            return;
-        }
-
+    
         try {
-            const response = await api.post<AuthResponse>(
-                "auth/user/new/",
-                {
-                    username,
-                    pswrd: password
-                }
-            );
-
-            if (response.data.access_token) {
-                localStorage.setItem(
-                    "token",
-                    response.data.access_token
-                );
-
-                localStorage.setItem(
-                    "username",
-                    username
-                );
-
-                navigate("/home", { replace: true });
-            } else {
-                setError("Не удалось получить токен");
-            }
-
+            setLoading(true);
+    
+            await signUp({
+                username,
+                pswrd: password,
+            });
+    
+            navigate("/home", { replace: true });
+    
         } catch (err) {
             const error = err as AxiosError<ErrorResponse>;
-
+    
             setError(
-                error.response?.data?.message || "Ошибка регистрации"
+                error.response?.data?.message ||
+                (err instanceof Error ? err.message : "Ошибка входа")
             );
         } finally {
             setLoading(false);
