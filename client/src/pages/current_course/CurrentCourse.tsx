@@ -2,21 +2,18 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { useLocation } from "react-router-dom";
 
-import api from "../../api/axios";
-
-import type { Lesson, Topic, TopicResponse } from "../../api/topic";
+import type { Lesson, Topic } from "../../api/topic";
 
 import AcComp from "../../components/ui/AcComp";
 
-import type { Exercise, ExerciseResponse } from "../../api/exercise";
+import type { Exercise } from "../../api/exercise";
 
 import Test from "../../components/ui/Test";
-
-import type { AIResponse } from "../../api/ai";
+import { sendQuestionToAI } from "../../services/ai-service";
+import { fetchCourseTopics, fetchLessonExercise } from "../../services/course-service";
 
 const CurrentCourse = () => {
     const location = useLocation();
-
     const { course_id } = location.state || {};
 
     const [topics, setTopics] = useState<Topic[]>([]);
@@ -34,108 +31,78 @@ const CurrentCourse = () => {
         },
     ]);
 
-    const [message, setMessage] = useState("");
 
-    const submit_question = (e: FormEvent<HTMLFormElement>) => {
+
+    async function submit_question(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
-        if (!message.trim()) return;
+        const question = message.trim();
+
+        if (!question) return;
 
         setMessages((prev) => [
             ...prev,
-            { role: "user", text: message },
+            { role: "user", text: question },
         ]);
 
         setMessage("");
 
-        const ask_ai = async () => {
-            try {
-                const access_token =
-                    localStorage.getItem("token");
+        try {
+            const result = await sendQuestionToAI(question);
 
-                const result = await api.post<AIResponse>(
-                    `/ai/ask`,
+            if (result?.ai_response) {
+                setMessages((prev) => [
+                    ...prev,
                     {
-                        question: message,
+                        role: "assistant",
+                        text: result.ai_response,
                     },
-                    {
-                        headers: {
-                            Authorization: `bearer ${access_token}`,
-                        },
-                    }
-                );
-
-                if (result.data.data) {
-                    setMessages((prev) => [
-                        ...prev,
-                        {
-                            role: "assistant",
-                            text:
-                                "" +
-                                result.data.data?.ai_response,
-                        },
-                    ]);
-
-                    setMessage("");
-                }
-            } catch (error) {
-                console.error(error);
+                ]);
             }
-        };
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
-        ask_ai();
-    };
+
 
     useEffect(() => {
         if (!course_id) return;
 
-        const getTopics = async () => {
+        async function getTopics() {
             try {
-                const access_token =
-                    localStorage.getItem("token");
-
-                const result = await api.get<TopicResponse>(
-                    `/user/courses/${course_id}`,
-                    {
-                        headers: {
-                            Authorization: `bearer ${access_token}`,
-                        },
-                    }
-                );
-
-                setTopics(result.data.data);
+                const data = await fetchCourseTopics(course_id);
+                setTopics(data ?? []);
             } catch (error) {
                 console.error(error);
             }
-        };
+        }
 
         getTopics();
     }, [course_id]);
 
     useEffect(() => {
-        const getExercise = async () => {
+        if (!selectedLesson) {
+            setExercise(null);
+            return;
+        }
+
+        async function getExercise() {
             try {
-                const access_token =
-                    localStorage.getItem("token");
+                const data = await fetchLessonExercise(
+                    selectedLesson?.lesson_id ?? 0
+                );
 
-                const result =
-                    await api.get<ExerciseResponse>(
-                        `/user/courses/lesson/${selectedLesson?.lesson_id}`,
-                        {
-                            headers: {
-                                Authorization: `bearer ${access_token}`,
-                            },
-                        }
-                    );
-
-                setExercise(result.data.data);
+                setExercise(data);
             } catch (error) {
                 console.error(error);
             }
-        };
+        }
 
         getExercise();
-    }, [selectedLesson]);
+    }, [selectedLesson?.lesson_id]);
+
+const [message, setMessage] = useState("");
 
     return (
         <div className="min-h-screen bg-zinc-100 p-6">

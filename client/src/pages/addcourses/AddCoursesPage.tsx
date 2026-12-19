@@ -1,116 +1,64 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
-import CourseItem from "../../components/ui/GlassItem";
+import CourseItem from "../../components/ui/CourseItem";
 import type { CourseResponse, Course } from "../../api/course";
+import { addCourseToUser, fetchAllCourses, fetchUserCourseIds } from "../../services/course-service";
 
 function AddCoursesPage() {
     const [notice, setNotice] = useState("");
-
-
-    const [items, setItems] = useState<Array<Course> | undefined>([]);
+    const [items, setItems] = useState<Course[]>([]);
+    const [userCourseIds, setUserCourseIds] = useState<Set<number>>(
+        new Set()
+    );
 
     useEffect(() => {
-        async function get_courses() {
+        async function loadCourses() {
             try {
-                const token = localStorage.getItem("token");
+                const [courses, userIds] = await Promise.all([
+                    fetchAllCourses(),
+                    fetchUserCourseIds(),
+                ]);
 
-                const courses = await api.get<CourseResponse>(
-                    "/courses/",
-                    {
-                        headers: {
-                            Authorization: `bearer ${token}`,
-                        },
-                    }
-                );
-
-                setItems(courses.data.data || undefined);
+                setItems(courses);
+                setUserCourseIds(userIds);
             } catch (e) {
                 console.error(e);
             }
         }
 
-        get_courses();
+        loadCourses();
     }, []);
 
-    
+    async function handleAddCourse(courseId: number) {
+        if (userCourseIds.has(courseId)) {
+            setNotice("Этот курс уже есть в вашей библиотеке.");
+            return;
+        }
 
-    async function add_course(course_id: number) {
         try {
-            const token = localStorage.getItem("token");
+            await addCourseToUser(courseId);
 
-            await api.post<CourseResponse>(
-                "/user/courses/new",
-                {
-                    course_id: course_id,
-                },
-                {
-                    headers: {
-                        Authorization: `bearer ${token}`,
-                    },
-                }
-            );
+            setUserCourseIds(prev => {
+                const updated = new Set(prev);
+                updated.add(courseId);
+                return updated;
+            });
+
+            setNotice("Курс успешно добавлен!");
         } catch (e) {
             console.error(e);
         }
     }
 
-    async function get_user_courses() {
-            try {
-                const token = localStorage.getItem("token");
 
-                const response = await api.get<CourseResponse>(
-                    "/user/courses/",
-                    {
-                        headers: {
-                            Authorization: `bearer ${token}`,
-                        },
-                    }
-                );
-
-                
-
-                return response.data.data;
-            } catch (e) {
-                console.error(e);
-            }
-        }
-
-    const course_already_added = async (course_id: number) => {
-        const user_courses = await get_user_courses();
-
-        if(user_courses == undefined){
-            return;
-        }
-
-        for (const c of user_courses){
-            if (course_id == c.course_id){
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    const render_items = () => {
-        if (items) {
-            return items.map((item) => {
-                return (
-                    <CourseItem
-                        key={item.course_id}
-                        {...item}
-                        onClick={async () => {
-                            if(await course_already_added(item.course_id)){
-                                setNotice("Этот курс уже есть в вашей библиотеке.");
-                                return;
-                            }
-                            add_course(item.course_id);
-                        }}
-                    />
-                );
-            });
-        }
-
-        return <div></div>;
+    const renderItems = () => {
+        return items.map((item) => (
+            <CourseItem
+                key={item.course_id}
+                {...item}
+                onClick={() => handleAddCourse(item.course_id)}
+            />
+        ));
     };
 
     return (
@@ -135,7 +83,7 @@ function AddCoursesPage() {
                 {/* Courses */}
                 {items && items.length > 0 ? (
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        {render_items()}
+                        {renderItems()}
                     </div>
                 ) : (
                     <div className="rounded-3xl border border-zinc-200 bg-white p-12 text-center shadow-sm">
