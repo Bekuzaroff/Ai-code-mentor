@@ -1,57 +1,45 @@
 import { useEffect, useState } from "react";
-import CourseItem from "../../components/ui/GlassItem";
+import CourseItem from "../../components/ui/CourseItem";
 import api from "../../api/axios";
-import type { CourseResponse, Course } from "../../api/course";
+import type { Course } from "../../api/course";
 import { useNavigate } from "react-router-dom";
+import { fetchUserCourses } from "../../services/course-service";
 
 function Mycourses() {
-    const [items, setItems] = useState<Array<Course> | undefined>([]);
+    const [items, setItems] = useState<Course[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        async function get_courses() {
+        async function getCourses() {
             try {
-                const token = localStorage.getItem("token");
-
-                const courses = await api.get<CourseResponse>(
-                    "/user/courses/",
-                    {
-                        headers: {
-                            Authorization: `bearer ${token}`,
-                        },
-                    }
-                );
-
-                setItems(courses.data.data || undefined);
+                const courses = await fetchUserCourses();
+                setItems(courses);
             } catch (e) {
                 console.error(e);
+            } finally {
+                setLoading(false);
             }
         }
 
-        get_courses();
+        getCourses();
     }, []);
 
     const nav = useNavigate();
 
-    function nav_to_current_course(course_id: number) {
-        nav("/home/course", { state: { course_id } });
+    function navToCurrentCourse(courseId: number) {
+        nav("/home/course", {
+            state: { course_id: courseId },
+        });
     }
 
-    const render_items = () => {
-        if (items) {
-            return items.map((item) => {
-                return (
-                    <CourseItem
-                        key={item.course_id}
-                        {...item}
-                        onClick={() => {
-                            nav_to_current_course(item.course_id);
-                        }}
-                    />
-                );
-            });
-        }
-
-        return <div></div>;
+    const renderItems = () => {
+        return items.map((item) => (
+            <CourseItem
+                key={item.course_id}
+                {...item}
+                onClick={() => navToCurrentCourse(item.course_id)}
+            />
+        ));
     };
 
     return (
@@ -75,7 +63,7 @@ function Mycourses() {
                 {/* Courses */}
                 {items && items.length > 0 ? (
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        {render_items()}
+                        {renderItems()}
                     </div>
                 ) : (
                     <div className="rounded-3xl border border-zinc-200 bg-white p-12 text-center shadow-sm">

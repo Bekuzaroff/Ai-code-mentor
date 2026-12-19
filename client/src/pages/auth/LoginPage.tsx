@@ -1,7 +1,8 @@
 import type { AxiosError } from "axios";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { login, type ErrorResponse } from "./response";
+import { type ErrorResponse } from "../../api/auth";
+import { signIn } from "../../services/auth-service";
 
 function LoginPage() {
     const [username, setUsername] = useState<string>("");
@@ -12,48 +13,41 @@ function LoginPage() {
     const navigate = useNavigate();
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        setError("");
+    setError("");
+
+    if (username.length < 3) {
+        setError("Имя пользователя должно быть минимум 3 символа");
+        return;
+    }
+
+    if (password.length < 6) {
+        setError("Пароль должен быть минимум 6 символов");
+        return;
+    }
+
+    try {
         setLoading(true);
 
-        if (username.length < 3) {
-            setError("Имя пользователя должно быть минимум 3 символа");
-            setLoading(false);
-            return;
-        }
+        await signIn({
+            username,
+            pswrd: password,
+        });
 
-        if (password.length < 6) {
-            setError("Пароль должен быть минимум 6 символов");
-            setLoading(false);
-            return;
-        }
+        navigate("/home", { replace: true });
 
-        try {
-            const response = await login({
-                username,
-                pswrd: password
-            });
+    } catch (err) {
+        const error = err as AxiosError<ErrorResponse>;
 
-            if (response.data.access_token) {
-                localStorage.setItem("token", response.data.access_token);
-                localStorage.setItem("username", username);
-
-                navigate("/home", { replace: true });
-            } else {
-                setError("Не удалось получить токен");
-            }
-
-        } catch (err) {
-            const error = err as AxiosError<ErrorResponse>;
-
-            setError(
-                error.response?.data?.message || "Ошибка входа"
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+        setError(
+            error.response?.data?.message ||
+            (err instanceof Error ? err.message : "Ошибка входа")
+        );
+    } finally {
+        setLoading(false);
+    }
+};
 
     return (
         <form

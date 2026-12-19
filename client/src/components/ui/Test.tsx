@@ -2,10 +2,9 @@
 import { useState, type FormEvent } from "react";
 
 import type { TestProps } from "../props/TestProps";
+import { checkTestAnswers, type ExerciseCheckedResponse } from "../../api/exercise";
 
-import api from "../../api/axios";
 
-import type { ExerciseCheckedResponse } from "../../api/exercise_check";
 
 const Test = ({ questions }: TestProps) => {
     const [attempt, setAttempt] = useState(0);
@@ -25,19 +24,12 @@ const Test = ({ questions }: TestProps) => {
             setLoading(true);
             setError("");
 
-            const token = localStorage.getItem("token");
-
-            const response = await api.post<ExerciseCheckedResponse>(
-                `/user/courses/exercise/${questions[0].exercise_id}`,
-                { answers },
-                {
-                    headers: {
-                        Authorization: `bearer ${token}`,
-                    },
-                }
+            const result = await checkTestAnswers(
+                questions[0].exercise_id,
+                answers
             );
 
-            setCheckedResult(response.data);
+            setCheckedResult(result);
         } catch (error) {
             console.error("Ошибка проверки ответов:", error);
             setError("Не удалось проверить ответы. Попробуйте ещё раз.");
